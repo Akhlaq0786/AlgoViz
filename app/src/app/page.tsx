@@ -270,22 +270,13 @@ const CALLOUTS = [
 /* ------------------------------------------------------------------ */
 const GROUPS = [
   {
-    title: "Swap neighbours",
+    title: "Simple, one step at a time",
     items: [
       ["bubbleSort", "Bubble Sort"],
-      ["gnomeSort", "Gnome Sort"],
-      ["oddEvenSort", "Odd-Even Sort"],
-      ["combSort", "Comb Sort"],
-    ],
-  },
-  {
-    title: "Build the sorted part one item at a time",
-    items: [
       ["selectionSort", "Selection Sort"],
       ["insertionSort", "Insertion Sort"],
       ["shellSort", "Shell Sort"],
       ["cycleSort", "Cycle Sort"],
-      ["heapSort", "Heap Sort"],
     ],
   },
   {
@@ -294,22 +285,13 @@ const GROUPS = [
       ["mergeSortTopDown", "Merge Sort (Top-Down)"],
       ["mergeSortBottomUp", "Merge Sort (Bottom-Up)"],
       ["quickSort", "Quick Sort"],
-      ["introspectiveSort", "Introspective Sort"],
-      ["timSort", "Tim Sort"],
     ],
   },
   {
-    title: "Sort by digits and buckets",
+    title: "Use a clever structure",
     items: [
+      ["heapSort", "Heap Sort"],
       ["radixSort", "Radix Sort"],
-      ["bucketSort", "Bucket Sort"],
-    ],
-  },
-  {
-    title: "The unusual ones",
-    items: [
-      ["pancakeSort", "Pancake Sort"],
-      ["bogoSort", "Bogo Sort"],
     ],
   },
 ];
@@ -384,7 +366,7 @@ export default function Home() {
               variants={rise}
               className="mt-6 max-w-[34rem] text-lg leading-relaxed text-slate-700"
             >
-              Choose from 18 algorithms, type in your own numbers, and follow
+              Choose from 10 algorithms, type in your own numbers, and follow
               every comparison and swap, with the code on the same page.
             </motion.p>
             <motion.div
@@ -437,7 +419,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* The 18 algorithms, grouped by idea */}
+      {/* The 10 algorithms, grouped by idea */}
       <section className="mx-auto max-w-6xl px-6 py-20">
         <h2 className="text-3xl font-bold leading-tight sm:text-4xl">
           The 18 algorithms

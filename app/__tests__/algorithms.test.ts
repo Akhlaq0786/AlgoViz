@@ -1,41 +1,26 @@
 import { describe, it, expect } from "@jest/globals";
-import { bogoSort } from "@/utils/algorithms/bogoSort";
 import { bubbleSort } from "@/utils/algorithms/bubbleSort";
-import { bucketSort } from "@/utils/algorithms/bucketSort";
-import { combSort } from "@/utils/algorithms/combSort";
 import { cycleSort } from "@/utils/algorithms/cycleSort";
-import { gnomeSort } from "@/utils/algorithms/gnomeSort";
 import { heapSort } from "@/utils/algorithms/heapSort";
 import { insertionSort } from "@/utils/algorithms/insertionSort";
-import { introspectiveSort } from "@/utils/algorithms/introspectiveSort";
 import { mergeSortBottomUp } from "@/utils/algorithms/mergeSortBottomUp";
 import { mergeSortTopDown } from "@/utils/algorithms/mergeSortTopDown";
-import { oddEvenSort } from "@/utils/algorithms/oddEvenSort";
-import { pancakeSort } from "@/utils/algorithms/pancakeSort";
 import { quickSort } from "@/utils/algorithms/quickSort";
 import { radixSort } from "@/utils/algorithms/radixSort";
 import { selectionSort } from "@/utils/algorithms/selectionSort";
 import { shellSort } from "@/utils/algorithms/shellSort";
-import { timSort } from "@/utils/algorithms/timSort";
 
 const DETERMINISTIC_ALGORITHMS: Record<string, (arr: number[]) => { array: number[]; sorted?: boolean }[]> = {
   bubbleSort,
-  bucketSort,
-  combSort,
   cycleSort,
-  gnomeSort,
   heapSort,
   insertionSort,
-  introspectiveSort,
   mergeSortBottomUp,
   mergeSortTopDown,
-  oddEvenSort,
-  pancakeSort,
   quickSort,
   radixSort,
   selectionSort,
   shellSort,
-  timSort,
 };
 
 describe("Sorting Algorithms Test Suite", () => {
@@ -73,21 +58,4 @@ describe("Sorting Algorithms Test Suite", () => {
       }
     });
   }
-
-  describe("bogoSort (probabilistic with iteration cap)", () => {
-    it("handles empty and single-element arrays deterministically", () => {
-      const emptySteps = bogoSort([]);
-      expect(emptySteps[emptySteps.length - 1].array).toEqual([]);
-
-      const singleSteps = bogoSort([99]);
-      expect(singleSteps[singleSteps.length - 1].array).toEqual([99]);
-      expect(singleSteps[singleSteps.length - 1].sorted).toBe(true);
-    });
-
-    it("respects maxIterations limit on unsorted input", () => {
-      const steps = bogoSort([5, 4, 3, 2, 1, 0, 9, 8], 20);
-      expect(steps.length).toBeLessThanOrEqual(25);
-    });
-  });
 });
-

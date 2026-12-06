@@ -42,27 +42,6 @@
     "route": "/visualizer/insertionSort"
   },
   {
-    "key": "gnomeSort",
-    "name": "Gnome Sort",
-    "description": "A simple comparison-based sorting algorithm that swaps elements in a manner similar to insertion sort.",
-    "image": "/images/gnomeSort.png",
-    "route": "/visualizer/gnomeSort"
-  },
-  {
-    "key": "combSort",
-    "name": "Comb Sort",
-    "description": "An improvement over Bubble Sort that reduces the gap between elements gradually for more efficiency.",
-    "image": "/images/combSort.png",
-    "route": "/visualizer/combSort"
-  },
-  {
-    "key": "oddEvenSort",
-    "name": "Odd-Even Sort",
-    "description": "A parallel sorting algorithm that alternates between odd and even indexed positions for comparisons and swaps.",
-    "image": "/images/oddEvenSort.png",
-    "route": "/visualizer/oddEvenSort"
-  },
-  {
     "key": "shellSort",
     "name": "Shell Sort",
     "description": "An in-place algorithm that generalizes insertion sort by allowing the exchange of far-apart elements.",
@@ -70,32 +49,11 @@
     "route": "/visualizer/shellSort"
   },
   {
-    "key": "pancakeSort",
-    "name": "Pancake Sort",
-    "description": "A sorting algorithm that uses flip operations to move the largest unsorted element to its correct position.",
-    "image": "/images/pancakeSort.png",
-    "route": "/visualizer/pancakeSort"
-  },
-  {
-    "key": "bogoSort",
-    "name": "Bogo Sort",
-    "description": "An inefficient sorting algorithm that shuffles elements randomly until the array is sorted.",
-    "image": "/images/bogoSort.png",
-    "route": "/visualizer/bogoSort"
-  },
-  {
     "key": "cycleSort",
     "name": "Cycle Sort",
     "description": "A non-comparative sorting algorithm that places elements in their correct positions by rotation.",
     "image": "/images/cycleSort.png",
     "route": "/visualizer/cycleSort"
-  },
-  {
-    "key": "timSort",
-    "name": "Tim Sort",
-    "description": "A hybrid algorithm derived from Merge Sort and Insertion Sort, optimized for real-world data.",
-    "image": "/images/timSort.png",
-    "route": "/visualizer/timSort"
   },
   {
     "key": "heapSort",
@@ -110,21 +68,5 @@
     "description": "A non-comparative algorithm that sorts numbers by processing their individual digits.",
     "image": "/images/radixSort.png",
     "route": "/visualizer/radixSort"
-  },
-  {
-    "key": "bucketSort",
-    "name": "Bucket Sort",
-    "description": "A distribution-based algorithm that sorts elements by dividing them into buckets and sorting each bucket.",
-    "image": "/images/bucketSort.png",
-    "route": "/visualizer/bucketSort"
-  },
-  {
-    "key": "introspectiveSort",
-    "name": "Introspective Sort",
-    "description": "A hybrid sorting algorithm combining QuickSort, HeapSort, and Insertion Sort to ensure O(n log n) worst-case performance.",
-    "image": "/images/introspectiveSort.png",
-    "route": "/visualizer/introspectiveSort"
   }
-  
-
 ]

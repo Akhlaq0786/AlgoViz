@@ -34,7 +34,6 @@ export default function AlgorithmSelector({
     "Merge Sort Algorithm",
     "Radix Sort Algorithm",
     "Heap Sort Algorithm",
-    "Bogo Sort Algorithm",
   ];
 
   useEffect(() => {

@@ -39,24 +39,6 @@ export default function HowToUsePage() {
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold mb-4">Using the Online IDE</h2>
-          <p className="mb-4">
-            The Online IDE allows you to write, edit, and execute code directly within AlgoViz. Follow these steps:
-          </p>
-          <ol className="list-decimal list-inside space-y-2">
-            <li>
-              <strong>Write Your Code:</strong> Use the editor to write or paste your code. You can choose the language you want to use.
-            </li>
-            <li>
-              <strong>Run Your Code:</strong> Click the **Run** button to execute your code. The output, including any errors, will be displayed in the output window.
-            </li>
-            <li>
-              <strong>Switch Between Algorithms and IDE:</strong> Seamlessly transition between the Algorithm Visualizer and Online IDE from the dashboard.
-            </li>
-          </ol>
-        </section>
-
-        <section>
           <h2 className="text-2xl font-semibold mb-4">Frequently Asked Questions (FAQ)</h2>
           <div className="space-y-4">
             <div>
@@ -72,21 +54,9 @@ export default function HowToUsePage() {
               </p>
             </div>
             <div>
-              <h3 className="text-lg font-medium">3. What programming languages are supported in the IDE?</h3>
-              <p>
-                The IDE currently supports popular programming languages like JavaScript, Python, and C++. More languages may be added in future updates.
-              </p>
-            </div>
-            <div>
               <h3 className="text-lg font-medium">4. How do I report a bug or suggest a feature?</h3>
               <p>
                 You can report issues or suggest features by reaching out to the support team via the **Contact Us** section in the app.
-              </p>
-            </div>
-            <div>
-              <h3 className="text-lg font-medium">5. Is my data secure?</h3>
-              <p>
-                Yes, AlgoViz prioritizes data security by using encryption and secure authentication mechanisms.
               </p>
             </div>
           </div>
