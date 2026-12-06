@@ -3,12 +3,12 @@
 export default function HowToUsePage() {
   return (
     <div className="container mx-auto py-10 px-6 bg-slate-200">
-      <h1 className="text-3xl font-bold mb-6">How to Use VisualizeX</h1>
+      <h1 className="text-3xl font-bold mb-6">How to Use AlgoViz</h1>
       <div className="space-y-8">
         <section>
           <h2 className="text-2xl font-semibold mb-4">Getting Started</h2>
           <p className="mb-4">
-            VisualizeX combines the power of an Algorithm Visualizer with an Online IDE to provide a seamless learning and development experience. Follow these steps to get started:
+            AlgoViz combines the power of an Algorithm Visualizer with an Online IDE to provide a seamless learning and development experience. Follow these steps to get started:
           </p>
         </section>
 
@@ -41,7 +41,7 @@ export default function HowToUsePage() {
         <section>
           <h2 className="text-2xl font-semibold mb-4">Using the Online IDE</h2>
           <p className="mb-4">
-            The Online IDE allows you to write, edit, and execute code directly within VisualizeX. Follow these steps:
+            The Online IDE allows you to write, edit, and execute code directly within AlgoViz. Follow these steps:
           </p>
           <ol className="list-decimal list-inside space-y-2">
             <li>
@@ -86,7 +86,7 @@ export default function HowToUsePage() {
             <div>
               <h3 className="text-lg font-medium">5. Is my data secure?</h3>
               <p>
-                Yes, VisualizeX prioritizes data security by using encryption and secure authentication mechanisms.
+                Yes, AlgoViz prioritizes data security by using encryption and secure authentication mechanisms.
               </p>
             </div>
           </div>

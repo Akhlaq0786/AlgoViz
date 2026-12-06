@@ -1,139 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import type { Variants } from "motion/react";
-import { JetBrains_Mono, Sora } from "next/font/google";
+import { Caveat, Roboto_Slab } from "next/font/google";
 
-const sora = Sora({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"] });
+const slab = Roboto_Slab({ subsets: ["latin"] });
+const hand = Caveat({ subsets: ["latin"] });
+
+const PROJECT_NAME = "AlgoViz";
+const TEAM = ["Your Name"];
+
+const INK = "#14213d";
+const PAPER = "#f4f8fb";
 
 /* ------------------------------------------------------------------ */
-/*  Change these two lines to make the page yours                      */
+/*  Hero figure: one snapshot of bubble sort, partway through          */
 /* ------------------------------------------------------------------ */
-const PROJECT_NAME = "VisualizeX";
-const TEAM = ["Eklakh"];
-
-/* ------------------------------------------------------------------ */
-/*  Live demo: tiny step-generators that feed the hero animation       */
-/* ------------------------------------------------------------------ */
-type Frame = {
-  arr: number[];
-  compare: number[];
-  swap: number[];
-  done: number[];
-  cmp: number;
-  swp: number;
-};
-
-function recorder(a: number[]) {
-  const frames: Frame[] = [];
-  const done: number[] = [];
-  let cmp = 0;
-  let swp = 0;
-  return {
-    compare(i: number, j: number) {
-      cmp++;
-      frames.push({ arr: [...a], compare: [i, j], swap: [], done: [...done], cmp, swp });
-    },
-    swap(i: number, j: number) {
-      [a[i], a[j]] = [a[j], a[i]];
-      swp++;
-      frames.push({ arr: [...a], compare: [], swap: [i, j], done: [...done], cmp, swp });
-    },
-    mark(i: number) {
-      done.push(i);
-    },
-    finish() {
-      frames.push({
-        arr: [...a],
-        compare: [],
-        swap: [],
-        done: a.map((_, i) => i),
-        cmp,
-        swp,
-      });
-      return frames;
-    },
-  };
-}
-
-function bubbleSort(input: number[]): Frame[] {
-  const a = [...input];
-  const r = recorder(a);
-  for (let i = 0; i < a.length - 1; i++) {
-    for (let j = 0; j < a.length - 1 - i; j++) {
-      r.compare(j, j + 1);
-      if (a[j] > a[j + 1]) r.swap(j, j + 1);
-    }
-    r.mark(a.length - 1 - i);
-  }
-  return r.finish();
-}
-
-function insertionSort(input: number[]): Frame[] {
-  const a = [...input];
-  const r = recorder(a);
-  r.mark(0);
-  for (let i = 1; i < a.length; i++) {
-    let j = i;
-    while (j > 0) {
-      r.compare(j - 1, j);
-      if (a[j - 1] > a[j]) {
-        r.swap(j - 1, j);
-        j--;
-      } else break;
-    }
-    r.mark(i);
-  }
-  return r.finish();
-}
-
-function selectionSort(input: number[]): Frame[] {
-  const a = [...input];
-  const r = recorder(a);
-  for (let i = 0; i < a.length - 1; i++) {
-    let min = i;
-    for (let j = i + 1; j < a.length; j++) {
-      r.compare(min, j);
-      if (a[j] < a[min]) min = j;
-    }
-    if (min !== i) r.swap(i, min);
-    r.mark(i);
-  }
-  return r.finish();
-}
-
-const ALGOS = [
-  { name: "Bubble Sort", worst: "O(n²)", run: bubbleSort },
-  { name: "Insertion Sort", worst: "O(n²)", run: insertionSort },
-  { name: "Selection Sort", worst: "O(n²)", run: selectionSort },
-];
-
-// Seeded shuffle so server and browser render the same first frame
-function mulberry32(seed: number) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffled(n: number, seed: number) {
-  const rnd = mulberry32(seed);
-  const a = Array.from({ length: n }, (_, i) => i + 1);
-  for (let i = n - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-// Same colour language as the real visualizer pages
+// Same colours the real visualizer uses
 const COLORS = {
   compare: "#ff5733",
   swap: "#ffcc00",
@@ -142,184 +26,309 @@ const COLORS = {
 };
 
 const LEGEND = [
-  { label: "Comparing", color: COLORS.compare },
-  { label: "Swapping", color: COLORS.swap },
-  { label: "In its final place", color: COLORS.done },
-  { label: "Waiting", color: COLORS.idle },
+  { label: "being compared", color: COLORS.compare },
+  { label: "being swapped", color: COLORS.swap },
+  { label: "in its place", color: COLORS.done },
+  { label: "waiting", color: COLORS.idle },
 ];
 
-function barColor(i: number, f: Frame) {
-  if (f.swap.includes(i)) return COLORS.swap;
-  if (f.compare.includes(i)) return COLORS.compare;
-  if (f.done.includes(i)) return COLORS.done;
-  return COLORS.idle;
-}
-
-const BARS = 18;
-const TICK_MS = 55;
-const HOLD_TICKS = 26;
 type Bezier = [number, number, number, number];
 const EASE: Bezier = [0.22, 1, 0.36, 1];
 
-function LiveSorter() {
+// [value, colour] for each bar
+const SNAPSHOT: [number, string][] = [
+  [4, COLORS.idle],
+  [9, COLORS.idle],
+  [2, COLORS.idle],
+  [7, COLORS.idle],
+  [11, COLORS.idle],
+  [5, COLORS.idle],
+  [8, COLORS.compare],
+  [3, COLORS.compare],
+  [10, COLORS.idle],
+  [6, COLORS.swap],
+  [12, COLORS.swap],
+  [1, COLORS.idle],
+  [13, COLORS.done],
+  [14, COLORS.done],
+  [15, COLORS.done],
+  [16, COLORS.done],
+];
+
+function HeroFigure() {
   const reduce = useReducedMotion();
-  const [round, setRound] = useState(0);
-  const [frame, setFrame] = useState(0);
-
-  const algo = ALGOS[round % ALGOS.length];
-  const frames = useMemo(
-    () => algo.run(shuffled(BARS, round + 3)),
-    [algo, round]
-  );
-
-  useEffect(() => {
-    if (reduce) return;
-    const id = setInterval(() => setFrame((f) => f + 1), TICK_MS);
-    return () => clearInterval(id);
-  }, [reduce]);
-
-  useEffect(() => {
-    if (frame >= frames.length + HOLD_TICKS) {
-      setRound((r) => r + 1);
-      setFrame(0);
-    }
-  }, [frame, frames.length]);
-
-  const current = reduce
-    ? frames[frames.length - 1]
-    : frames[Math.min(frame, frames.length - 1)];
 
   return (
-    <div
-      role="img"
-      aria-label={`Live demo of ${algo.name} sorting ${BARS} bars`}
-      className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6"
-    >
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="text-lg font-semibold text-white">{algo.name}</p>
-        <p className={`${mono.className} text-sm text-zinc-400`}>
-          worst case {algo.worst}
-        </p>
-      </div>
-
+    <figure className="relative">
+      {/* handwritten note, large screens only */}
       <div
-        className="mt-6 flex h-56 items-end gap-1 sm:h-72 sm:gap-1.5"
         aria-hidden="true"
+        className={`${hand.className} pointer-events-none absolute -top-14 right-2 hidden items-start gap-1 text-2xl lg:flex`}
+        style={{ color: INK, transform: "rotate(-3deg)" }}
       >
-        {current.arr.map((v, i) => (
-          <motion.div
-            key={i}
-            className="flex-1 rounded-t-[3px] transition-[height,background-color] duration-75 ease-out"
-            style={{
-              height: `${6 + (v / BARS) * 94}%`,
-              backgroundColor: barColor(i, current),
-              transformOrigin: "bottom",
-            }}
-            initial={reduce ? false : { scaleY: 0 }}
-            animate={{ scaleY: 1 }}
-            transition={{ delay: 0.5 + i * 0.03, duration: 0.6, ease: EASE }}
-          />
-        ))}
+        <span className="pt-1">colours show what is happening</span>
+        <svg width="54" height="56" viewBox="0 0 54 56" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 6 C 8 32, 26 46, 44 44" />
+          <path d="M35 36 L45 44 L33 50" />
+        </svg>
       </div>
 
       <div
-        className={`${mono.className} mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm text-zinc-400`}
+        role="img"
+        aria-label="Bar chart of bubble sort partway through: the largest four bars are already in place on the right"
+        className="rounded-md border-2 bg-white p-5 sm:p-6 lg:-rotate-1"
+        style={{ borderColor: INK }}
       >
-        <span>
-          comparisons{" "}
-          <span className="ml-1 tabular-nums text-white">{current.cmp}</span>
-        </span>
-        <span>
-          swaps{" "}
-          <span className="ml-1 tabular-nums text-white">{current.swp}</span>
-        </span>
+        <div className="flex items-baseline justify-between gap-4">
+          <p className="text-lg font-bold" style={{ color: INK }}>
+            Bubble Sort, partway through
+          </p>
+        </div>
+
+        <div
+          className="mt-6 flex h-56 items-end gap-1 border-b-2 sm:h-72 sm:gap-1.5"
+          style={{ borderColor: INK }}
+          aria-hidden="true"
+        >
+          {SNAPSHOT.map(([v, color], i) => (
+            <motion.div
+              key={i}
+              className="flex-1 rounded-t-[3px] border border-b-0"
+              style={{
+                height: `${6 + (v / 16) * 94}%`,
+                backgroundColor: color,
+                borderColor: INK,
+                transformOrigin: "bottom",
+              }}
+              initial={reduce ? false : { scaleY: 0 }}
+              animate={{ scaleY: 1 }}
+              transition={{ delay: 0.5 + i * 0.04, duration: 0.6, ease: EASE }}
+            />
+          ))}
+        </div>
       </div>
 
-      <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-4 text-sm text-zinc-300">
+      <figcaption
+        className={`${hand.className} mt-5 flex flex-wrap gap-x-6 gap-y-1 text-xl`}
+        style={{ color: INK }}
+      >
         {LEGEND.map((l) => (
-          <li key={l.label} className="flex items-center gap-2">
+          <span key={l.label} className="flex items-center gap-2">
             <span
-              className="inline-block h-3 w-3 rounded-[3px]"
-              style={{ backgroundColor: l.color }}
+              className="inline-block h-4 w-4 rounded-[3px] border"
+              style={{ backgroundColor: l.color, borderColor: INK }}
             />
             {l.label}
-          </li>
+          </span>
         ))}
-      </ul>
+      </figcaption>
+    </figure>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Annotated picture of the visualizer page                           */
+/* ------------------------------------------------------------------ */
+function Pin({ n }: { n: number }) {
+  return (
+    <span
+      className="absolute -left-3 -top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white text-sm font-bold text-white"
+      style={{ backgroundColor: INK }}
+    >
+      {n}
+    </span>
+  );
+}
+
+const boxCls = "relative rounded border p-3";
+const boxBorder = { borderColor: "rgba(20,33,61,0.4)" };
+const line = "h-2 rounded-full bg-[#14213d]/15";
+
+const WIRE_BARS: [number, string][] = [
+  [30, COLORS.done],
+  [45, COLORS.done],
+  [55, COLORS.done],
+  [40, COLORS.idle],
+  [75, COLORS.compare],
+  [60, COLORS.swap],
+  [90, COLORS.idle],
+  [50, COLORS.idle],
+  [70, COLORS.idle],
+  [35, COLORS.idle],
+];
+
+function Wireframe() {
+  return (
+    <div
+      aria-hidden="true"
+      className="rounded-md border-2 bg-white p-4 sm:p-5"
+      style={{ borderColor: INK, color: INK }}
+    >
+      <div className={boxCls} style={boxBorder}>
+        <Pin n={1} />
+        <p className="text-sm font-bold">Controls</p>
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs">
+          {["Generate New Array", "Enter Data", "Sort Array", "Pause"].map((l) => (
+            <span
+              key={l}
+              className="rounded px-2 py-1 text-white"
+              style={{ backgroundColor: INK }}
+            >
+              {l}
+            </span>
+          ))}
+          <span className="ml-1 flex items-center gap-1.5">
+            Speed
+            <span className="h-1.5 w-14 rounded-full bg-[#14213d]/25" />
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-4 grid grid-cols-5 gap-4">
+        <div className={`${boxCls} col-span-3`} style={boxBorder}>
+          <Pin n={2} />
+          <p className="text-sm font-bold">Bar Chart Visualization</p>
+          <div className="mt-3 flex h-20 items-end gap-1 border-b" style={{ borderColor: INK }}>
+            {WIRE_BARS.map(([h, c], i) => (
+              <span
+                key={i}
+                className="flex-1 rounded-t-[2px] border border-b-0"
+                style={{ height: `${h}%`, backgroundColor: c, borderColor: INK }}
+              />
+            ))}
+          </div>
+        </div>
+        <div className={`${boxCls} col-span-2`} style={boxBorder}>
+          <Pin n={3} />
+          <p className="text-sm font-bold">Steps Viewer</p>
+          <div className="mt-3 space-y-2">
+            <div className={`${line} w-full`} />
+            <div className={`${line} w-4/5`} />
+            <div className={`${line} w-full`} />
+            <div className={`${line} w-3/5`} />
+            <div className={`${line} w-4/5`} />
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-4">
+        <div className={boxCls} style={boxBorder}>
+          <Pin n={4} />
+          <p className="text-sm font-bold">How it works</p>
+          <div className="mt-3 space-y-2">
+            <div className={`${line} w-full`} />
+            <div className={`${line} w-5/6`} />
+            <div className={`${line} w-2/3`} />
+          </div>
+        </div>
+        <div className={boxCls} style={boxBorder}>
+          <Pin n={5} />
+          <p className="text-sm font-bold">Algorithm Code</p>
+          <div className="mt-2 flex gap-2 text-[10px] sm:text-xs">
+            <span className="border-b-2 font-semibold" style={{ borderColor: INK }}>
+              Python
+            </span>
+            <span>Java</span>
+            <span>C++</span>
+          </div>
+          <div className="mt-2 space-y-2">
+            <div className={`${line} w-3/4`} />
+            <div className={`${line} w-1/2 ml-3`} />
+            <div className={`${line} w-2/3 ml-3`} />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
+const CALLOUTS = [
+  {
+    title: "Controls",
+    text: "Generate a random array or type in your own numbers, pick a speed, then play, pause or clear.",
+  },
+  {
+    title: "Bar chart",
+    text: "Bars change colour as they are compared, swapped and put in their final place.",
+  },
+  {
+    title: "Steps viewer",
+    text: "A written log of what the algorithm does at each step.",
+  },
+  {
+    title: "How it works",
+    text: "The idea in plain words, its time and space complexity, its good and bad sides, and where it is used.",
+  },
+  {
+    title: "Algorithm code",
+    text: "The same algorithm in Python, Java, C, C++, C# and JavaScript.",
+  },
+];
+
 /* ------------------------------------------------------------------ */
-/*  Page content                                                       */
+/*  Algorithm list and roadmap                                         */
 /* ------------------------------------------------------------------ */
-const FEATURES = [
+const GROUPS = [
   {
-    title: "Run it at your own speed",
-    text: "Start, pause and reset any algorithm, and change the animation speed while it runs.",
+    title: "Swap neighbours",
+    items: [
+      ["bubbleSort", "Bubble Sort"],
+      ["gnomeSort", "Gnome Sort"],
+      ["oddEvenSort", "Odd-Even Sort"],
+      ["combSort", "Comb Sort"],
+    ],
   },
   {
-    title: "Use your own numbers",
-    text: "Generate a random array, or type in your own values and choose the array length.",
+    title: "Build the sorted part one item at a time",
+    items: [
+      ["selectionSort", "Selection Sort"],
+      ["insertionSort", "Insertion Sort"],
+      ["shellSort", "Shell Sort"],
+      ["cycleSort", "Cycle Sort"],
+      ["heapSort", "Heap Sort"],
+    ],
   },
   {
-    title: "Follow the step log",
-    text: "A running log says what the algorithm is doing, next to a plain description of how it works and its complexity.",
+    title: "Split the problem up",
+    items: [
+      ["mergeSortTopDown", "Merge Sort (Top-Down)"],
+      ["mergeSortBottomUp", "Merge Sort (Bottom-Up)"],
+      ["quickSort", "Quick Sort"],
+      ["introspectiveSort", "Introspective Sort"],
+      ["timSort", "Tim Sort"],
+    ],
   },
   {
-    title: "Read the code",
-    text: "Every algorithm comes with code in Python, Java, C, C++, C# and JavaScript.",
+    title: "Sort by digits and buckets",
+    items: [
+      ["radixSort", "Radix Sort"],
+      ["bucketSort", "Bucket Sort"],
+    ],
+  },
+  {
+    title: "The unusual ones",
+    items: [
+      ["pancakeSort", "Pancake Sort"],
+      ["bogoSort", "Bogo Sort"],
+    ],
   },
 ];
 
-const ALGORITHMS = [
-  { key: "bubbleSort", name: "Bubble Sort", worst: "O(n²)" },
-  { key: "selectionSort", name: "Selection Sort", worst: "O(n²)" },
-  { key: "insertionSort", name: "Insertion Sort", worst: "O(n²)" },
-  { key: "gnomeSort", name: "Gnome Sort", worst: "O(n²)" },
-  { key: "oddEvenSort", name: "Odd-Even Sort", worst: "O(n²)" },
-  { key: "combSort", name: "Comb Sort", worst: "O(n²)" },
-  { key: "shellSort", name: "Shell Sort", worst: "O(n²)" },
-  { key: "cycleSort", name: "Cycle Sort", worst: "O(n²)" },
-  { key: "pancakeSort", name: "Pancake Sort", worst: "O(n²)" },
-  { key: "quickSort", name: "Quick Sort", worst: "O(n²)" },
-  { key: "bucketSort", name: "Bucket Sort", worst: "O(n²)" },
-  { key: "mergeSortTopDown", name: "Merge Sort (Top-Down)", worst: "O(n log n)" },
-  { key: "mergeSortBottomUp", name: "Merge Sort (Bottom-Up)", worst: "O(n log n)" },
-  { key: "heapSort", name: "Heap Sort", worst: "O(n log n)" },
-  { key: "timSort", name: "Tim Sort", worst: "O(n log n)" },
-  { key: "introspectiveSort", name: "Introspective Sort", worst: "O(n log n)" },
-  { key: "radixSort", name: "Radix Sort", worst: "O(d·(n+k))" },
-  { key: "bogoSort", name: "Bogo Sort", worst: "unbounded" },
-];
-
-// Tiny bar glyph that re-sorts itself when its row is hovered or focused
-const GLYPH = [
-  "h-[60%] group-hover:h-[20%] group-focus-visible:h-[20%]",
-  "h-[100%] group-hover:h-[40%] group-focus-visible:h-[40%]",
-  "h-[40%] group-hover:h-[60%] group-focus-visible:h-[60%]",
-  "h-[80%] group-hover:h-[80%] group-focus-visible:h-[80%]",
-  "h-[20%] group-hover:h-[100%] group-focus-visible:h-[100%]",
-];
-
-const PHASES = [
+const TODO = [
   {
     title: "Algorithm visualizer",
-    text: "Watch 18 sorting algorithms run step by step.",
-    status: "Live now",
-    live: true,
+    text: "Done. This is what you are looking at.",
+    done: true,
   },
   {
     title: "Online IDE",
-    text: "Write and run code in the browser, with no sign-up.",
-    status: "Next",
-    live: false,
+    text: "Write and run code in the browser, without signing up.",
+    done: false,
   },
   {
     title: "AI tutor",
     text: "Ask questions about the step you are looking at.",
-    status: "After that",
-    live: false,
+    done: false,
   },
 ];
 
@@ -334,191 +343,208 @@ const rise: Variants = {
 };
 
 const focusRing =
-  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14213d]";
 
 export default function Home() {
   const reduce = useReducedMotion();
 
   return (
-    <main className={`${sora.className} relative overflow-x-hidden text-zinc-300`}>
-      {/* Faint graph-paper grid behind everything */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10"
+    <main
+      className={`${slab.className} overflow-x-hidden`}
+      style={{ backgroundColor: PAPER, color: INK }}
+    >
+      {/* Hero, on graph paper */}
+      <section
+        className="relative"
         style={{
           backgroundImage:
-            "radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)",
+            "linear-gradient(rgba(70,130,180,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(70,130,180,0.2) 1px, transparent 1px)",
           backgroundSize: "28px 28px",
-          maskImage:
-            "radial-gradient(ellipse 80% 70% at 70% 30%, black, transparent 75%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 80% 70% at 70% 30%, black, transparent 75%)",
         }}
-      />
-
-      {/* Hero */}
-      <section className="mx-auto grid min-h-[calc(100vh-65px)] max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1fr_1.05fr]">
-        <motion.div
-          variants={stagger}
-          initial={reduce ? false : "hidden"}
-          animate="show"
-        >
-          <motion.h1
-            variants={rise}
-            className="text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl"
+      >
+        {/* fade the grid out at the bottom edge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-32"
+          style={{ background: `linear-gradient(to bottom, transparent, ${PAPER})` }}
+        />
+        <div className="relative mx-auto grid min-h-[calc(100vh-65px)] max-w-6xl items-center gap-14 px-6 py-20 lg:grid-cols-[1fr_1.05fr]">
+          <motion.div
+            variants={stagger}
+            initial={reduce ? false : "hidden"}
+            animate="show"
           >
-            See every comparison and swap as it happens.
-          </motion.h1>
-          <motion.p
-            variants={rise}
-            className="mt-6 max-w-[34rem] text-lg leading-relaxed text-zinc-400"
-          >
-            Pick one of 18 sorting algorithms, run it on your own numbers, and
-            watch each step play out with the code right beside it.
-          </motion.p>
-          <motion.div variants={rise} className="mt-9 flex flex-wrap gap-3">
-            <Link
-              href="/Algorithms"
-              className={`rounded-lg bg-white px-6 py-3 font-semibold text-black transition-colors hover:bg-zinc-200 ${focusRing}`}
+            <motion.h1
+              variants={rise}
+              className="text-4xl font-bold leading-[1.15] sm:text-5xl lg:text-6xl"
             >
-              Open the visualizer
-            </Link>
-            <Link
-              href="/HowTo"
-              className={`rounded-lg border border-white/20 px-6 py-3 font-semibold text-white transition-colors hover:bg-white/10 ${focusRing}`}
+              Watch sorting algorithms work, one step at a time.
+            </motion.h1>
+            <motion.p
+              variants={rise}
+              className="mt-6 max-w-[34rem] text-lg leading-relaxed text-slate-700"
             >
-              How it works
-            </Link>
+              Choose from 18 algorithms, type in your own numbers, and follow
+              every comparison and swap, with the code on the same page.
+            </motion.p>
+            <motion.div
+              variants={rise}
+              className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4"
+            >
+              <Link
+                href="/Algorithms"
+                className={`rounded-md px-6 py-3 font-semibold text-white transition-colors hover:bg-[#1f3560] ${focusRing}`}
+                style={{ backgroundColor: INK }}
+              >
+                Open the visualizer
+              </Link>
+              <Link
+                href="/HowTo"
+                className={`font-semibold underline decoration-2 underline-offset-4 decoration-[#4682b4] hover:decoration-[#ff5733] ${focusRing}`}
+              >
+                How to use it
+              </Link>
+            </motion.div>
           </motion.div>
-        </motion.div>
 
-        <LiveSorter />
-      </section>
-
-      {/* What you get */}
-      <section className="mx-auto max-w-6xl px-6 py-24">
-        <div className="grid gap-12 md:grid-cols-[1fr_1.4fr]">
-          <h2 className="self-start text-3xl font-bold leading-tight text-white sm:text-4xl md:sticky md:top-28">
-            What every algorithm page gives you
-          </h2>
-          <ul>
-            {FEATURES.map((f) => (
-              <li key={f.title} className="border-t border-white/10 py-7">
-                <h3 className="text-xl font-semibold text-white">{f.title}</h3>
-                <p className="mt-2 max-w-[34rem] leading-relaxed text-zinc-400">
-                  {f.text}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <HeroFigure />
         </div>
       </section>
 
-      {/* Algorithm index */}
-      <section className="mx-auto max-w-6xl px-6 py-24">
-        <h2 className="text-3xl font-bold text-white sm:text-4xl">
-          All 18 algorithms
+      {/* Annotated picture of the visualizer */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <h2 className="max-w-2xl text-3xl font-bold leading-tight sm:text-4xl">
+          What you get on every algorithm page
         </h2>
-        <p className="mt-3 max-w-[34rem] text-zinc-400">
-          Worst-case running time is shown for each one. Choose any to watch it
-          run.
-        </p>
-        <ul className="mt-10 grid gap-x-12 md:grid-cols-2">
-          {ALGORITHMS.map((a) => (
-            <li key={a.key}>
-              <Link
-                href={`/visualizer/${a.key}`}
-                className={`group flex items-center gap-4 border-t border-white/10 px-2 py-4 transition-colors hover:bg-white/[0.04] ${focusRing}`}
-              >
+        <div className="mt-12 grid items-start gap-12 lg:grid-cols-[1.25fr_1fr]">
+          <Wireframe />
+          <ol className="space-y-6">
+            {CALLOUTS.map((c, i) => (
+              <li key={c.title} className="flex gap-4">
                 <span
-                  aria-hidden="true"
-                  className="flex h-6 w-7 items-end gap-[2px]"
+                  className={`${hand.className} w-6 shrink-0 text-3xl leading-none`}
+                  style={{ color: "#ff5733" }}
                 >
-                  {GLYPH.map((cls, i) => (
-                    <span
-                      key={i}
-                      className={`w-full rounded-t-[1px] bg-[#4682b4] transition-[height] duration-300 group-hover:bg-[#4ade80] group-focus-visible:bg-[#4ade80] ${cls}`}
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="font-bold">{c.title}</h3>
+                  <p className="mt-1 leading-relaxed text-slate-700">{c.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* The 18 algorithms, grouped by idea */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <h2 className="text-3xl font-bold leading-tight sm:text-4xl">
+          The 18 algorithms
+        </h2>
+        <p className="mt-3 max-w-xl text-slate-700">
+          Grouped by the idea behind them. Pick any name to open it.
+        </p>
+        <div className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          {GROUPS.map((g) => (
+            <div key={g.title}>
+              <h3
+                className={`${hand.className} text-2xl leading-tight`}
+                style={{ color: "#2f6da3" }}
+              >
+                {g.title}
+              </h3>
+              <ul className="mt-3 space-y-2">
+                {g.items.map(([key, name]) => (
+                  <li key={key}>
+                    <Link
+                      href={`/visualizer/${key}`}
+                      className={`underline decoration-[#4682b4]/40 decoration-2 underline-offset-4 transition-colors hover:decoration-[#4682b4] ${focusRing}`}
+                    >
+                      {name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className="mt-12">
+          <Link
+            href="/Algorithms"
+            className={`font-semibold underline decoration-2 underline-offset-4 decoration-[#4682b4] hover:decoration-[#ff5733] ${focusRing}`}
+          >
+            Browse them with pictures and search
+          </Link>
+        </p>
+      </section>
+
+      {/* What comes next, as a checklist */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <h2 className="text-3xl font-bold leading-tight sm:text-4xl">
+          What comes next
+        </h2>
+        <ul className="mt-10 max-w-2xl space-y-7">
+          {TODO.map((t) => (
+            <li key={t.title} className="flex items-start gap-4">
+              <span
+                className="relative mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border-2 bg-white"
+                style={{ borderColor: INK }}
+              >
+                {t.done && (
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="absolute -top-1 left-0.5 h-8 w-8"
+                    fill="none"
+                    stroke="#16a34a"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <motion.path
+                      d="M4 13 L10 19 L21 4"
+                      initial={reduce ? false : { pathLength: 0 }}
+                      whileInView={{ pathLength: 1 }}
+                      viewport={{ once: true, amount: 1 }}
+                      transition={{ duration: 0.6, ease: EASE, delay: 0.2 }}
                     />
-                  ))}
-                </span>
-                <span className="flex-1 font-medium text-white">{a.name}</span>
-                <span className={`${mono.className} text-sm text-zinc-400`}>
-                  {a.worst}
-                </span>
-              </Link>
+                  </svg>
+                )}
+              </span>
+              <div>
+                <h3 className="text-xl font-bold">{t.title}</h3>
+                <p className="mt-1 text-slate-700">{t.text}</p>
+              </div>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* Roadmap */}
-      <section className="mx-auto max-w-6xl px-6 py-24">
-        <h2 className="text-3xl font-bold text-white sm:text-4xl">
-          Where {PROJECT_NAME} is going
-        </h2>
-        <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-          {PHASES.map((p, i) => (
-            <li key={p.title} className="relative md:pt-8">
-              {/* connecting line on desktop */}
-              {i < PHASES.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className="absolute left-4 right-[-2rem] top-[0.4rem] hidden h-px bg-white/15 md:block"
-                />
-              )}
-              <span
-                aria-hidden="true"
-                className={`absolute left-0 top-0 hidden h-3 w-3 rounded-full md:block ${p.live
-                    ? "bg-[#4ade80] shadow-[0_0_0_4px_rgba(74,222,128,0.2)]"
-                    : "border border-white/40 bg-black"
-                  }`}
-              />
-              <p
-                className={`${mono.className} text-sm ${p.live ? "text-[#4ade80]" : "text-zinc-500"
-                  }`}
-              >
-                Phase {i + 1}: {p.status}
-              </p>
-              <h3 className="mt-2 text-xl font-semibold text-white">
-                {p.title}
-              </h3>
-              <p className="mt-2 max-w-xs leading-relaxed text-zinc-400">
-                {p.text}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Closing call to action */}
-      <section className="mx-auto max-w-6xl px-6 pb-28 pt-12 text-center">
-        <h2 className="text-3xl font-bold text-white sm:text-5xl">
-          Pick an algorithm and press play.
-        </h2>
-        <Link
-          href="/Algorithms"
-          className={`mt-8 inline-block rounded-lg bg-white px-8 py-3.5 text-lg font-semibold text-black transition-colors hover:bg-zinc-200 ${focusRing}`}
-        >
-          Open the visualizer
-        </Link>
-      </section>
-
       {/* Footer */}
-      <footer className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10 text-sm text-zinc-400 md:flex-row md:items-center md:justify-between">
+      <footer style={{ backgroundColor: INK }} className="text-slate-300">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-base font-semibold text-white">{PROJECT_NAME}</p>
-            <p className="mt-1">Built by {TEAM.join(" and ")}</p>
+            <p className="text-2xl font-bold text-white">{PROJECT_NAME}</p>
+            <p className="mt-2">Built by {TEAM.join(" and ")}</p>
           </div>
-          <nav className="flex gap-6">
-            <Link href="/Algorithms" className={`hover:text-white ${focusRing}`}>
+          <nav className="flex gap-7">
+            <Link
+              href="/Algorithms"
+              className="underline underline-offset-4 hover:text-white"
+            >
               Algorithms
             </Link>
-            <Link href="/HowTo" className={`hover:text-white ${focusRing}`}>
+            <Link
+              href="/HowTo"
+              className="underline underline-offset-4 hover:text-white"
+            >
               How to use
             </Link>
           </nav>
-          <p>© {new Date().getFullYear()} {PROJECT_NAME}</p>
+          <p className="text-sm">
+            © {new Date().getFullYear()} {PROJECT_NAME}
+          </p>
         </div>
       </footer>
     </main>

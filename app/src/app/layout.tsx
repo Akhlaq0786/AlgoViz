@@ -7,7 +7,7 @@ import Navbar from '@/components/ui/navbar';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'VisualizeX',
+  title: 'AlgoViz',
   description: 'An Algorithmic learning skew.',
 };
 

@@ -3,17 +3,13 @@
 import { useEffect, useState } from "react";
 import { Button } from "./button";
 import { usePathname, useRouter } from "next/navigation";
-import Image from "next/image";
 
 const Navbar = () => {
-  const isLoggedIn = status === "authenticated";
-
   const [isVisible, setIsVisible] = useState(true);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const router = useRouter();
   const pathname = usePathname();
-
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,7 +24,6 @@ const Navbar = () => {
     router.push(pagename);
     setIsMenuOpen(false);
   };
-
 
   return (
     <div className="flex">
@@ -52,7 +47,7 @@ const Navbar = () => {
               className="font-bold font-mono text-2xl cursor-pointer"
               onClick={() => handlePageNavigation("/")}
             >
-              VisualizeX
+              AlgoViz
             </span>
 
             {/* Hamburger */}
@@ -60,6 +55,7 @@ const Navbar = () => {
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 className="text-white"
+                aria-label="Open menu"
               >
                 ☰
               </button>
@@ -69,30 +65,20 @@ const Navbar = () => {
             <div className="hidden lg:flex gap-2">
               <Button
                 className={`font-bold rounded-3xl hover:text-black hover:bg-gray-200 ${
-                  pathname === "/Algorithms"
-                    ? "bg-gray-600"
-                    : "bg-transparent"
+                  pathname === "/Algorithms" ? "bg-gray-600" : "bg-transparent"
                 }`}
                 onClick={() => handlePageNavigation("/Algorithms")}
               >
                 Algorithm Selector
               </Button>
-
               <Button
                 className={`font-bold rounded-3xl hover:text-black hover:bg-gray-200 ${
-                  pathname === "/HowTo"
-                    ? "bg-gray-600"
-                    : "bg-transparent"
+                  pathname === "/HowTo" ? "bg-gray-600" : "bg-transparent"
                 }`}
                 onClick={() => handlePageNavigation("/HowTo")}
               >
                 How to use
               </Button>
-            </div>
-
-            {/* Desktop Right */}
-            <div className="hidden lg:flex justify-end w-full">
-      
             </div>
           </div>
 
@@ -106,6 +92,7 @@ const Navbar = () => {
               <button
                 onClick={() => setIsMenuOpen(false)}
                 className="absolute top-4 right-4"
+                aria-label="Close menu"
               >
                 ✕
               </button>
@@ -114,17 +101,20 @@ const Navbar = () => {
                 className="font-bold font-mono text-2xl cursor-pointer"
                 onClick={() => handlePageNavigation("/")}
               >
-                VisualizeX
+                AlgoViz
               </span>
 
               <Button onClick={() => handlePageNavigation("/Algorithms")}>
                 Algorithm Selector
               </Button>
 
+              <Button disabled className="opacity-60">
+                Online IDE (Coming Soon)
+              </Button>
+
               <Button onClick={() => handlePageNavigation("/HowTo")}>
                 How to use
               </Button>
-
             </div>
           </div>
         </div>
