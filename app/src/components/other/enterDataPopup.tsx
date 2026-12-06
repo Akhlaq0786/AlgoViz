@@ -1,4 +1,7 @@
+"use client";
+
 import React, { useState, useRef } from "react";
+import { isDigitsOnly, showNumbersOnlyMessage } from "./numbersOnly";
 
 interface EnterDataPopupProps {
   onClose: () => void; // Function to close the popup
@@ -10,7 +13,13 @@ const EnterDataPopup: React.FC<EnterDataPopupProps> = ({ onClose, onSubmit }) =>
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const handleChange = (index: number, value: string) => {
-    if (!isNaN(Number(value)) && value.length <= 2) { // Allow only numeric input
+    // Letters, symbols and spaces are not accepted: show a message and keep the old value
+    if (!isDigitsOnly(value)) {
+      showNumbersOnlyMessage();
+      return;
+    }
+
+    if (value.length <= 2) {
       const newData = [...data];
       newData[index] = value;
       setData(newData);
@@ -43,6 +52,7 @@ const EnterDataPopup: React.FC<EnterDataPopupProps> = ({ onClose, onSubmit }) =>
             <input
               key={index}
               type="text"
+              inputMode="numeric"
               maxLength={2}
               value={value}
               onChange={(e) => handleChange(index, e.target.value)}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { isDigitsOnly, showNumbersOnlyMessage } from "./numbersOnly";
 
 interface ArrayLengthPopupProps {
   onClose: () => void; // Function to close the popup
@@ -13,6 +14,13 @@ const ArrayLengthPopup: React.FC<ArrayLengthPopupProps> = ({ onClose, onSubmit }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.trim();
+
+    // Letters, symbols and spaces are not accepted: show a message and keep the old value
+    if (!isDigitsOnly(value)) {
+      showNumbersOnlyMessage();
+      return;
+    }
+
     setLengthInput(value);
 
     const numericValue = parseInt(value, 10);
@@ -38,9 +46,9 @@ const ArrayLengthPopup: React.FC<ArrayLengthPopupProps> = ({ onClose, onSubmit }
       <div className="bg-white p-6 rounded-lg w-[400px] shadow-lg">
         <h2 className="text-lg font-semibold mb-4 text-center">Enter Array Length</h2>
         <input
-          type="number"
-          min="0"
-          max="250"
+          type="text"
+          inputMode="numeric"
+          maxLength={3}
           value={lengthInput}
           onChange={handleInputChange}
           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-center"

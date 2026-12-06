@@ -422,7 +422,7 @@ export default function Home() {
       {/* The 10 algorithms, grouped by idea */}
       <section className="mx-auto max-w-6xl px-6 py-20">
         <h2 className="text-3xl font-bold leading-tight sm:text-4xl">
-          The 18 algorithms
+          The 10 algorithms
         </h2>
         <p className="mt-3 max-w-xl text-slate-700">
           Grouped by the idea behind them. Pick any name to open it.
