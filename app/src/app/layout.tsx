@@ -7,8 +7,8 @@ import Navbar from '@/components/ui/navbar';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'AlgoViz',
-  description: 'An Algorithmic learning skew.',
+  title: { default: 'AlgoViz', template: '%s | AlgoViz' },
+  description: 'Learn how sorting algorithms work by watching them run step by step.',
 };
 
 interface RootLayoutProps {
@@ -18,10 +18,10 @@ interface RootLayoutProps {
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en">
-        <body className={inter.className}>
-          <Navbar/>
-          <ClientWrapper>{children}</ClientWrapper>
-        </body>
+      <body className={inter.className}>
+        <Navbar />
+        <ClientWrapper>{children}</ClientWrapper>
+      </body>
     </html>
   );
 }

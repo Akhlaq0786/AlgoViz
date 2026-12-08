@@ -24,8 +24,8 @@ const ArrayLengthPopup: React.FC<ArrayLengthPopupProps> = ({ onClose, onSubmit }
     setLengthInput(value);
 
     const numericValue = parseInt(value, 10);
-    if (isNaN(numericValue) || numericValue < 0 || numericValue > 250) {
-      setError("Please enter a valid number between 0 and 250.");
+    if (isNaN(numericValue) || numericValue < 1 || numericValue > 250) {
+      setError("Please enter a valid number between 1 and 250.");
     } else {
       setError("");
     }
@@ -33,11 +33,11 @@ const ArrayLengthPopup: React.FC<ArrayLengthPopupProps> = ({ onClose, onSubmit }
 
   const handleSubmit = () => {
     const numericValue = parseInt(lengthInput, 10);
-    if (!isNaN(numericValue) && numericValue >= 0 && numericValue <= 250) {
+    if (!isNaN(numericValue) && numericValue >= 1 && numericValue <= 250) {
       onSubmit(numericValue);
       onClose();
     } else {
-      setError("Please enter a valid number between 0 and 250.");
+      setError("Please enter a valid number between 1 and 250.");
     }
   };
 
@@ -52,7 +52,7 @@ const ArrayLengthPopup: React.FC<ArrayLengthPopupProps> = ({ onClose, onSubmit }
           value={lengthInput}
           onChange={handleInputChange}
           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-center"
-          placeholder="0 - 250"
+          placeholder="1 - 250"
         />
         {error && <p className="text-red-500 text-sm mt-2 text-center">{error}</p>}
         <div className="flex justify-end space-x-2 mt-4">

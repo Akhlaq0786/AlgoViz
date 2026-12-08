@@ -1,4 +1,3 @@
-import { mergeSortBottomUp } from "@/utils/algorithms/mergeSortBottomUp";
 import * as d3 from "d3";
 import "d3-transition";
 import { useEffect, useRef, useState } from "react";
@@ -60,7 +59,6 @@ export default function Visualizer({
 
   useEffect(() => {
     setIsPausedState(isPaused);
-    console.log("is paused:",isPaused)
   }, [isPaused]);
 
   // Initial rendering of array

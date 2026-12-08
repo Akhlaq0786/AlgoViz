@@ -1,7 +1,7 @@
 const {
   default: flattenColorPalette,
 } = require("tailwindcss/lib/util/flattenColorPalette");
- 
+
 
 import type { Config } from "tailwindcss"
 
@@ -12,7 +12,7 @@ const config = {
     './components/**/*.{ts,tsx}',
     './app/**/*.{ts,tsx}',
     './src/**/*.{ts,tsx}',
-	],
+  ],
   prefix: "",
   theme: {
     container: {
@@ -59,7 +59,7 @@ const config = {
         },
         fontSize: {
           'xxs': '.5rem',  // Add custom xxs size
-          'xxxs':'.25rem'
+          'xxxs': '.25rem'
         },
       },
       borderRadius: {
@@ -71,7 +71,7 @@ const config = {
         "accordion-down": {
           from: { height: "0" },
           to: { height: "var(--radix-accordion-content-height)" },
-          
+
         },
         "accordion-up": {
           from: { height: "var(--radix-accordion-content-height)" },
@@ -93,8 +93,7 @@ const config = {
       },
     },
   },
- // plugins: [require("tailwindcss-animate")],
-  plugins: [addVariablesForColors],
+  plugins: [require("tailwindcss-animate"), addVariablesForColors],
 } satisfies Config
 
 // This plugin adds each Tailwind color as a global CSS variable, e.g. var(--gray-200).
@@ -103,7 +102,7 @@ function addVariablesForColors({ addBase, theme }: any) {
   let newVars = Object.fromEntries(
     Object.entries(allColors).map(([key, val]) => [`--${key}`, val])
   );
- 
+
   addBase({
     ":root": newVars,
   });

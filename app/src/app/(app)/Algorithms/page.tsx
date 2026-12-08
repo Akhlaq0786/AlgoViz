@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import AlgorithmSelector from "@/components/Algorithm/algorithmSelector";
 
 export const metadata: Metadata = {
-  title: "Choose an algorithm",
+  title: "Select an algorithm",
   description:
-    "Browse 18 sorting algorithms, preview each one, and open it to run on your own numbers.",
+    "Browse the sorting algorithms and open one to run it on your own numbers.",
 };
 
 export default function AlgorithmsPage() {
-  return <AlgorithmSelector />;
+  return (
+    <div className="min-h-[calc(100vh-65px)] bg-slate-200 p-1 lg:p-3">
+      <AlgorithmSelector />
+    </div>
+  );
 }

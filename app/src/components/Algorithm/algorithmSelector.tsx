@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import Image from "next/image";
 import { HoverEffect } from "@/components/ui/hoverEffect"; // Ensure correct import path
 import { PlaceholdersAndVanishInput } from "../ui/placeholder-and-vanish-input";
 
@@ -14,19 +12,10 @@ interface Algorithm {
   route: string;
 }
 
-interface AlgorithmSelectorProps {
-  selectedAlgorithm: string;
-  setSelectedAlgorithm: (algorithm: string) => void;
-}
-
-export default function AlgorithmSelector({
-  selectedAlgorithm,
-  setSelectedAlgorithm,
-}: AlgorithmSelectorProps) {
+export default function AlgorithmSelector() {
   const [isMounted, setIsMounted] = useState(false);
   const [algorithms, setAlgorithms] = useState<Algorithm[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const router = useRouter();
 
 
   const placeholders = [
@@ -51,14 +40,6 @@ export default function AlgorithmSelector({
     return <div className="text-center h-screen">Loading...</div>;
   }
 
-  const handleAlgorithmSelection = (key: string) => {
-    setSelectedAlgorithm(key);
-    const selectedAlgorithm = algorithms.find((algo) => algo.key === key);
-    if (selectedAlgorithm) {
-      router.push(selectedAlgorithm.route);
-    }
-  };
-
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(event.target.value.toLowerCase());
   };
@@ -68,8 +49,8 @@ export default function AlgorithmSelector({
   );
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    // The list is already filtered while typing, so Enter only needs to stop the page reloading
     event.preventDefault();
-    setSearchQuery(event.currentTarget.value.toLowerCase());
   };
 
   return (

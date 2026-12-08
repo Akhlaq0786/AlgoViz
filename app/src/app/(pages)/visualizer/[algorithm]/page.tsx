@@ -2,7 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 import { useParams } from "next/navigation"; // Correct import for useParams
-import { use, useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import EnterDataPopup from "@/components/other/enterDataPopup";
 import Visualizer from "@/components/Algorithm/visualizer"; // Import the Visualizer component
 import CodeTabs from "@/components/other/codetabs";
@@ -23,7 +24,7 @@ export default function AlgorithmVisualization() {
   const { algorithm } = useParams(); // Use useParams to get the dynamic route parameter
   const [isMounted, setIsMounted] = useState(false);
   const [algorithmData, setAlgorithmData] = useState<Algorithm | null>(null);
-  const [steps, setSteps] = useState<{ array: number[] }[]>([]); // Store the steps for visualization
+  const [notFound, setNotFound] = useState(false); // True when the URL names an algorithm that does not exist
   const [isPaused, setIsPaused] = useState(false);
   const [sortingTime, setSortingTime] = useState<number | null>(null); // State to store sorting time
 
@@ -32,7 +33,6 @@ export default function AlgorithmVisualization() {
   const [isSorting, setIsSorting] = useState(false); // State to control sorting
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [userData, setUserData] = useState<number[]>([]); // Default as an empty array
-  const [lengthOfArray, setLengthOfArray] = useState(0); // Default value as 0
   const [speed, setSpeed] = useState(1); // Default value as 1
 
   // UseEffect to load initial data from localStorage (only on client side)
@@ -41,7 +41,6 @@ export default function AlgorithmVisualization() {
       //console.log("Fetching data from localStorage...");
 
       const storedUserData = localStorage.getItem("userData");
-      const storedLength = localStorage.getItem("LengthOfArray");
       const storedSpeed = localStorage.getItem("speed");
 
       // console.log("Stored Data - userData:", storedUserData);
@@ -54,10 +53,6 @@ export default function AlgorithmVisualization() {
         } catch (error) {
           console.error("Error parsing userData:", error);
         }
-      }
-
-      if (storedLength) {
-        setLengthOfArray(Number(storedLength)); // Convert and set lengthOfArray
       }
 
       if (storedSpeed) {
@@ -75,15 +70,6 @@ export default function AlgorithmVisualization() {
       }
     }
   }, [userData]); // Run when userData changes
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      // console.log("Saving LengthOfArray to localStorage:", lengthOfArray);
-      if (lengthOfArray !== null) {
-        localStorage.setItem("LengthOfArray", String(lengthOfArray));
-      }
-    }
-  }, [lengthOfArray]); // Run when lengthOfArray changes
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -108,31 +94,26 @@ export default function AlgorithmVisualization() {
     setSortingTime(null);
   }, [userData]);
 
+  // Builds a fresh random array every time, even when the length is the same as before
   const handlePopupSubmit = (length: number) => {
-    setLengthOfArray(length);
+    if (length < 1) return;
+    const newArray = Array.from({ length }, () =>
+      Math.floor(Math.random() * 90 + 10)
+    );
+    setUserData(newArray);
   };
 
-  useEffect(() => {
-    if (lengthOfArray > 0) {
-      const newArray = Array.from({ length: lengthOfArray }, () =>
-        Math.floor(Math.random() * 90 + 10)
-      );
-      setUserData(newArray);
-    }
-  }, [lengthOfArray]);
-
   const generateArray = () => {
-    setIsSorting(false);
-    setSortingTime(null);
-
     if (isSorting) {
       return;
     }
+    setSortingTime(null);
     setIsPopupOpen(true);
   };
 
   const resetArray = () => {
     setUserData([]);
+    localStorage.removeItem("userData"); // so a cleared array stays cleared after a reload
     setIsSorting(false); // Reset sorting state
   };
 
@@ -152,10 +133,6 @@ export default function AlgorithmVisualization() {
     setIsSorting(false);
   };
 
-  useEffect(() => {
-    console.log(isPaused);
-  }, [isPaused]);
-
   const handleSortingComplete = (time: number) => {
     setSortingTime(time);
     setIsSorting(false);
@@ -173,18 +150,42 @@ export default function AlgorithmVisualization() {
   // Fetch algorithm data from the JSON file
   useEffect(() => {
     const fetchAlgorithmData = async () => {
-      const response = await fetch("/data/algorithms.json");
-      const data = await response.json();
-      // Find the selected algorithm by key
-      const selectedAlgorithm = data.find(
-        (algo: Algorithm) => algo.key === algorithm
-      );
-      setAlgorithmData(selectedAlgorithm || null);
+      try {
+        setNotFound(false);
+        const response = await fetch("/data/algorithms.json");
+        if (!response.ok) throw new Error("Could not load algorithms.json");
+        const data = await response.json();
+        // Find the selected algorithm by key
+        const selectedAlgorithm = data.find(
+          (algo: Algorithm) => algo.key === algorithm
+        );
+        setAlgorithmData(selectedAlgorithm || null);
+        if (!selectedAlgorithm) setNotFound(true);
+      } catch (error) {
+        console.error(error);
+        setNotFound(true);
+      }
     };
 
     fetchAlgorithmData();
     setIsMounted(true); // Set to true once the component is mounted
   }, [algorithm]);
+
+  // The URL names an algorithm that does not exist (or the list could not be loaded)
+  if (notFound) {
+    return (
+      <div className="flex h-screen flex-col items-center justify-center gap-4 px-6 text-center text-white">
+        <p className="text-3xl font-bold">Algorithm not found</p>
+        <p>This algorithm does not exist or the page address is wrong.</p>
+        <Link
+          href="/Algorithms"
+          className="rounded-md bg-white px-6 py-3 font-semibold text-black hover:bg-gray-200"
+        >
+          Browse all algorithms
+        </Link>
+      </div>
+    );
+  }
 
   // Handle case where data is undefined or still loading
   if (!isMounted || !algorithmData) {
@@ -281,7 +282,7 @@ export default function AlgorithmVisualization() {
                 transform: "translateX(-50%)",
               }}
             >
-              {speed === 0.0 ? "Voice" : `${speed.toFixed(2)}x`}
+              {`${speed.toFixed(2)}x`}
             </div>
           </div>
         </div>

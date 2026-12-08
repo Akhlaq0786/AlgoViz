@@ -9,7 +9,7 @@ const slab = Roboto_Slab({ subsets: ["latin"] });
 const hand = Caveat({ subsets: ["latin"] });
 
 const PROJECT_NAME = "AlgoViz";
-const TEAM = ["Your Name"];
+const TEAM = ["Eklakh Nilesh"] ;
 
 const INK = "#14213d";
 const PAPER = "#f4f8fb";
